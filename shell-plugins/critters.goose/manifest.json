@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "critters.goose",
+  "name": "Goose",
+  "version": "1.0.0",
+  "author": "vtrmln",
+  "description": "A goose that walks along the focused window while you type, and gets impatient when you stop.",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Goose.qml"
+  }
+}

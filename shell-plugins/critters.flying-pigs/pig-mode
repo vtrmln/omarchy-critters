@@ -1,0 +1,27 @@
+#!/bin/bash
+# Pig mode: while on, a winged pig flaps away from every left click.
+#   pig-mode [toggle|on|off|status]
+# The click hook lives in ~/.config/hypr/bindings.lua and only checks for the
+# flag file below, so turning pig mode off costs nothing per click.
+
+flag="${XDG_STATE_HOME:-$HOME/.local/state}/flying-pigs/enabled"
+
+notify() { omarchy-notification-send -u low "$1" >/dev/null 2>&1 || true; }
+
+on() {
+  mkdir -p "$(dirname "$flag")" && touch "$flag"
+  notify "🐖🪽 Pig mode on. Click away!"
+}
+
+off() {
+  rm -f "$flag"
+  notify "🐖 Pig mode off. The pigs have landed."
+}
+
+case "${1:-toggle}" in
+  on) on ;;
+  off) off ;;
+  status) [[ -e $flag ]] && echo on || echo off ;;
+  toggle) if [[ -e $flag ]]; then off; else on; fi ;;
+  *) echo "usage: pig-mode [toggle|on|off|status]" >&2; exit 1 ;;
+esac

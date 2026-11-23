@@ -1,0 +1,57 @@
+#!/bin/bash
+# Goose mode: a goose on the focused window's top edge.
+#   goose-mode [cycle|walk|follow|off|status]
+#     walk    takes a step on every key press (runs when you type fast)
+#     follow  walks to the text cursor's x position (needs the hypr-caret
+#             Hyprland plugin; falls back to walk where no caret is reported)
+#     cycle   off → walk → follow → off   (SUPER + CTRL + ALT + G)
+# The flag file tells Hyprland (~/.config/hypr/critters/goose.lua) to send
+# "a key went down" events; the mode file is read by the shell plugin.
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/goose"
+flag="$state/enabled"
+modefile="$state/mode"
+
+notify() { omarchy-notification-send -u low "$1" >/dev/null 2>&1 || true; }
+
+current() {
+  if [[ ! -e $flag ]]; then echo off
+  elif [[ $(cat "$modefile" 2>/dev/null) == follow ]]; then echo follow
+  else echo walk
+  fi
+}
+
+start() {
+  mkdir -p "$state" && echo "$1" > "$modefile"
+  omarchy-shell goose setMode "$1" >/dev/null 2>&1 || true
+  if [[ ! -e $flag ]]; then
+    touch "$flag"
+    omarchy plugin enable critters.goose >/dev/null 2>&1
+    hyprctl eval '_G.goose_enabled = true' >/dev/null 2>&1
+  fi
+  case $1 in
+    walk) notify "🪿 Goose mode: walk. One step per key!" ;;
+    follow) notify "🪿 Goose mode: follow. It follows your text cursor." ;;
+  esac
+}
+
+stop() {
+  rm -f "$flag"
+  hyprctl eval '_G.goose_enabled = false' >/dev/null 2>&1
+  omarchy plugin disable critters.goose >/dev/null 2>&1
+  notify "🪿 Goose mode off. The goose wandered off."
+}
+
+case "${1:-cycle}" in
+  walk|on) start walk ;;
+  follow) start follow ;;
+  off) stop ;;
+  status) current ;;
+  cycle|toggle)
+    case $(current) in
+      off) start walk ;;
+      walk) start follow ;;
+      follow) stop ;;
+    esac ;;
+  *) echo "usage: goose-mode [cycle|walk|follow|off|status]" >&2; exit 1 ;;
+esac

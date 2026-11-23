@@ -1,0 +1,19 @@
+#!/bin/bash
+# omarchy-critters: rebuild the hypr-caret Hyprland plugin after `omarchy update`
+# when Hyprland changed, so goose follow mode keeps working after the next login.
+
+share="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-critters"
+src="$share/src"
+[[ -f $src/Makefile ]] || exit 0
+
+version=$(pacman -Q hyprland 2>/dev/null)
+[[ $version == "$(cat "$share/built-for" 2>/dev/null)" && -f $share/hypr-caret.so ]] && exit 0
+
+if make -s -C "$src" clean all >/dev/null 2>&1; then
+  # Replace by rename: the running Hyprland may still have the old file mapped.
+  cp "$src/hypr-caret.so" "$share/hypr-caret.so.new" && mv -f "$share/hypr-caret.so.new" "$share/hypr-caret.so"
+  echo "$version" > "$share/built-for"
+  echo "omarchy-critters: rebuilt hypr-caret for $version (active after next login)"
+else
+  echo "omarchy-critters: hypr-caret rebuild failed; goose follow mode falls back to walk" >&2
+fi

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "critters.flying-pigs",
+  "name": "Flying pigs",
+  "version": "1.0.0",
+  "author": "vtrmln",
+  "description": "A little winged pig flaps away from every left click while pig mode is on.",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "FlyingPigs.qml"
+  }
+}

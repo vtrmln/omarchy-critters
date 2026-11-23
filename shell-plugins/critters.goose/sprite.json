@@ -1,0 +1,20 @@
+{
+  "_comment": "Cobra-Chicken goose by duckhive (CC0). Fields are documented at the top of Goose.qml.",
+  "image": "Walk.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "contentWidth": 26,
+  "contentHeight": 28,
+  "anchorX": 32,
+  "anchorY": 32,
+  "pixelScale": 2,
+  "facesRight": true,
+  "animations": {
+    "walk": { "image": "Walk.png", "frames": 4 },
+    "run": { "image": "Run.png", "frames": 4 },
+    "idle": { "image": "Idle.png", "frames": 2, "fps": 2 },
+    "impatient": { "image": "Idle.png", "frames": 2, "fps": 5 },
+    "honk": { "image": "Flap.png", "frames": 4, "fps": 10 },
+    "sleep": { "image": "Idle.png", "frames": 1, "fps": 1 }
+  }
+}
