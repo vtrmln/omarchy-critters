@@ -13,9 +13,22 @@
 //
 // Only the position is shared, never any text.
 
+#include <string>
+
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
+// Hyprland 0.57 moved IPC events from the global event manager to socket2.
+#if __has_include(<hyprland/src/ipc/s2/S2.hpp>)
+#include <hyprland/src/ipc/s2/S2.hpp>
+static void postCaret(const std::string& data) {
+    IPC::Socket2::sock()->postEvent({.event = "caret", .data = data});
+}
+#else
 #include <hyprland/src/managers/EventManager.hpp>
+static void postCaret(const std::string& data) {
+    g_pEventManager->postEvent(SHyprIPCEvent{.event = "caret", .data = data});
+}
+#endif
 #include <hyprland/src/event/EventBus.hpp>
 
 #include <cmath>
@@ -39,7 +52,7 @@ static void checkCaret() {
         return;
 
     g_last = now;
-    g_pEventManager->postEvent(SHyprIPCEvent{.event = "caret", .data = now});
+    postCaret(now);
 }
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() {
